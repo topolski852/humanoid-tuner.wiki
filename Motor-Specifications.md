@@ -31,7 +31,7 @@ noted, because that is the frame the controller and the robot operate in.
 | Output torque constant (Kt×gear) | **1.344 N·m/A** (Derived) | **0.988 N·m/A** (Derived) |
 | Phase resistance | 0.1886 Ω (Berkeley) | 0.176 Ω (Factory) |
 | Phase inductance | 0.0325 mH (Berkeley) | *unpublished* |
-| Pole pairs | 11 (24N22P) (Factory) | 14 (24N28P) (Factory) |
+| Pole pairs | **14** (Firmware) | **14** (Firmware) |
 | Max output torque @ 20 A | ~26.9 N·m (Derived) | ~19.8 N·m (Derived) |
 | Bare motor mass | 260 g (Factory) | 165 g (Factory) |
 | **Assembled joint mass** (motor+gearbox+ESC) | **680 g** (Bench, ours) | **425 g** (Bench, ours) |
@@ -45,7 +45,7 @@ noted, because that is the frame the controller and the robot operate in.
 | Parameter | Value | Source | Notes |
 |---|---|---|---|
 | KV | 150 rpm/V | Factory | |
-| Pole configuration | 24N22P → **11 pole-pairs** | Factory | The firmware config historically stored **14**; datasheet is 22 poles (11 pp). Irrelevant to the ideal-current-loop control model. |
+| Pole pairs | **14** | Firmware | The ESC runs 14 pole-pairs and commutates cleanly (confirmed after reflash), which validates 14 as the physical value. Both motors are 14 pp. |
 | Torque constant **Kt** | **0.08958 N·m/A** | Firmware | The value the ESC uses live. Berkeley char-test measured **0.0919 N·m/A** (+2.6%); we keep the firmware value and note the delta. |
 | Phase resistance **R** | **0.1886 Ω** | Berkeley | Measured on the same motor family. |
 | Phase inductance **L** | **0.0325 mH** | Berkeley | |
