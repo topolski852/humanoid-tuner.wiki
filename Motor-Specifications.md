@@ -45,7 +45,7 @@ noted, because that is the frame the controller and the robot operate in.
 | Parameter | Value | Source | Notes |
 |---|---|---|---|
 | KV | 150 rpm/V | Factory | |
-| Pole pairs | **14** | Firmware | The ESC runs 14 pole-pairs and commutates cleanly (confirmed after reflash), which validates 14 as the physical value. Both motors are 14 pp. |
+| Pole pairs | **14** | Firmware | ESC runs 14 and commutates cleanly (confirmed post-reflash); datasheet slot/pole marking was ambiguous, hardware confirms 14. |
 | Torque constant **Kt** | **0.08958 N·m/A** | Firmware | The value the ESC uses live. Berkeley char-test measured **0.0919 N·m/A** (+2.6%); we keep the firmware value and note the delta. |
 | Phase resistance **R** | **0.1886 Ω** | Berkeley | Measured on the same motor family. |
 | Phase inductance **L** | **0.0325 mH** | Berkeley | |
@@ -59,7 +59,7 @@ noted, because that is the frame the controller and the robot operate in.
 | Rotor inertia (motor side) | 9.942×10⁻⁵ kg·m² | Berkeley | 68 mm / 86 g rotor, cylindrical-shell approximation. |
 | Reflected rotor inertia (output) | 0.0224 kg·m² | Derived | rotor × gear² (15²). |
 | **Effective output inertia** | **0.025 – 0.0274 kg·m²** | Bench (ours) | Assembled actuator, free shaft. Two independent fits (0.0274 free-motor, 0.025 geared). |
-| **Coulomb friction** | **0.30 – 0.43 N·m** | Bench (ours) | 0.30 free-motor / **0.43 assembled gearbox** — the gearbox roughly adds ~40% friction. |
+| **Coulomb friction** | **0.30 – 0.43 N·m** | Bench (ours) | ~0.30 free-motor / ~0.43 assembled gearbox — the gearbox adds ~40% friction. |
 | Static / breakaway friction | ~0.43 N·m | Bench (ours) | Stiction dead-zone at motion onset. |
 | Viscous damping | 0.023 – 0.137 N·m·s/rad | Bench (ours) | Higher with the gearbox attached. |
 | Command→response latency | **7.2 ms** | Bench (ours) | |
@@ -84,8 +84,8 @@ gearboxed motor: rise 57 ms, settle 557 ms, overshoot 1.3%. A faster **kp 60** o
 | Parameter | Value | Source | Notes |
 |---|---|---|---|
 | KV | 200 rpm/V | Factory | |
-| Pole configuration | 24N28P → **14 pole-pairs** | Factory | Matches the firmware config. |
-| Torque constant **Kt** | **0.06588 N·m/A** | Firmware | |
+| Pole pairs | **14** | Firmware | ESC runs 14 and commutates cleanly; datasheet (24N28P) agrees. |
+| Torque constant **Kt** | **0.06588 N·m/A** | Firmware | The value the ESC uses live; no independent char-test for this variant. |
 | Phase resistance **R** | **0.176 Ω** | Factory | Datasheet value. |
 | Phase inductance **L** | *unpublished* | Factory | Not published for the 200 KV variant. |
 | No-load current **I₀** | **0.5 A @ 16 V** | Factory | |
@@ -96,10 +96,11 @@ gearboxed motor: rise 57 ms, settle 557 ms, overshoot 1.3%. A faster **kp 60** o
 | Parameter | Value | Source | Notes |
 |---|---|---|---|
 | Rotor inertia (motor side) | ~3.3×10⁻⁵ kg·m² (estimate) | Berkeley | Scaled from the 5010 110 KV char; our bench suggests ~5×10⁻⁵ (higher). |
+| Reflected rotor inertia (output) | ~0.0074 kg·m² (estimate) | Derived | rotor × gear² (15²). |
 | **Effective output inertia** | **0.012 – 0.014 kg·m²** | Bench (ours) | Light motor; ~40% spread because it must be driven gently (velocity-capped) to avoid encoder over-speed, so steps are partly rate-limited. |
-| **Coulomb friction** | **0.22 – 0.29 N·m** (output) | Bench (ours) | 0.017 N·m *motor-frame* → 0.25 output free; ~0.29 with gearbox. |
-| Static / breakaway friction | ~0.25 N·m | Bench (ours) | |
-| Viscous damping | 0.005 – 0.071 N·m·s/rad | Bench (ours) | Higher assembled. |
+| **Coulomb friction** | **0.22 – 0.29 N·m** | Bench (ours) | ~0.25 free-motor / ~0.29 assembled gearbox — the gearbox adds ~15% friction. |
+| Static / breakaway friction | ~0.25 N·m | Bench (ours) | Stiction dead-zone at motion onset. |
+| Viscous damping | 0.005 – 0.071 N·m·s/rad | Bench (ours) | Higher with the gearbox attached. |
 | Command→response latency | **12 ms** | Bench (ours) | |
 | **Assembled joint mass** | **425 g** | Bench (ours) | motor + 15:1 gearbox + ESC. |
 
@@ -110,9 +111,9 @@ gearboxed motor: rise 57 ms, settle 557 ms, overshoot 1.3%. A faster **kp 60** o
 | Max output torque @ 20 A current limit | 20 × 0.988 = **19.8 N·m** | Derived |
 
 ### Verified firmware gains (real-motor tuned)
-**position_kp = 45, velocity_kp (Kd) = 1.5, position_ki = 0** — bench-verified: rise 65 ms,
-settle 134 ms, 0% overshoot. (The light 200 KV over-speeds above kp ≈ 45, so it is capped
-lower than the heavier M6C12 can go.)
+**position_kp = 45, velocity_kp (Kd) = 1.5, position_ki = 0** — bench-verified on the real
+gearboxed motor: rise 65 ms, settle 134 ms, 0% overshoot. (The light 200 KV over-speeds
+above kp ≈ 45, so it is capped lower than the heavier M6C12 can go.)
 
 ---
 
@@ -170,8 +171,8 @@ hardware winners.
 
 **Electrical values** (phase R/L, rotor inertia, char-test Kt) come from the Berkeley
 Humanoid Lite motor-characterization on the same motor family; **datasheet values** (KV,
-pole count, I₀, mass, 5010 phase R) are from madcomponents.co. **Assembled joint masses**
-were weighed directly.
+I₀, mass, 5010 phase R) are from madcomponents.co; **pole pairs** are the firmware value,
+confirmed by clean commutation. **Assembled joint masses** were weighed directly.
 
 ---
 
